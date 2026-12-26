@@ -16,6 +16,7 @@ try{watch=makeWatch($('#watch'))}catch(e){
 let position=0,target=0,index=-1,finishIndex=0,view=false,mode='front',viewMix=0;
 let orbitX=0,orbitY=0,dragX=0,dragY=0,hoverX=0,hoverY=0,spin=0;
 let zoom=1,separate=1,opening=0,spread=0,tilt=0,faceAngle=0,mag=1;
+let macroMix=0;
 let time=0,last=0,intro=media.matches?1:0,flourish=1,dirty=true,portrait;
 const announce=t=>$('#announcement').textContent=t;
 const chapterOffset=i=>(document.documentElement.scrollHeight-innerHeight)*i/4;
@@ -94,7 +95,7 @@ $('#save').onclick=()=>{
 };
 function preset(name){
  mode=name;resetRotation();zoom=1;dirty=true;
- all('.tools button').slice(0,3).forEach(b=>b.setAttribute('aria-pressed',b.id===name))
+ all('.tools button').slice(0,4).forEach(b=>b.setAttribute('aria-pressed',b.id===name))
 }
 function inspect(on){
  if(!watch)return;
@@ -103,10 +104,25 @@ function inspect(on){
  $('#viewer').hidden=!on;
  for(const s of ['header','footer','#copy'])$(s).inert=on;
  $('.vertical').hidden=!on&&index!==0;
- if(on){preset(index===3?'split':index===2?'back':'front');$('#exit').focus({preventScroll:true})}
+ if(on){preset(index===3?'split':index===2?'back':index===1?'macro':'front');$('#exit').focus({preventScroll:true})}
  else{resetRotation();$('#inspect').focus({preventScroll:true});track()}
 }
 $('#inspect').onclick=()=>inspect(true);$('#exit').onclick=()=>inspect(false);
+$('#macro').onclick=()=>preset('macro');
+$('#export').onclick=async()=>{
+ const b=$('#export');b.disabled=true;
+ try{
+  const png=await watch.snapshot();
+  if(!png)throw new Error('Image encoding failed');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(png);
+  a.download='Orvane-Meridian-39-'+names[finishIndex].split(' ')[0]+'-'+mode+'.png';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  announce('PNG saved')
+ }catch(error){
+  announce('Image unavailable');b.title='Try saving again';console.warn(error)
+ }finally{b.disabled=false;dirty=true}
+};
 $('#front').onclick=()=>preset('front');$('#back').onclick=()=>preset('back');
 $('#split').onclick=()=>preset(mode==='split'?'front':'split');$('#reset').onclick=()=>preset('front');
 function scaleBy(factor){zoom=clamp(zoom*factor,.62,2.75);dirty=true}
@@ -149,11 +165,11 @@ function poses(){
  const p=portrait;
  const fit=(height,width)=>Math.max(height,width/ratio);
  return [
-  pose(p?.472:.653,p?.351:.497,p?fit(8.7,4.24):fit(5.38,6.75),.235,-.43,-.335,1.15,0,0),
-  pose(p?.5:.281,p?.344:.51,p?fit(4.92,2.58):fit(2.03,3.73),-.12,.20,.34,0,.27,0),
+  pose(p?.475:.671,p?.346:.492,p?fit(8.9,4.16):fit(5.37,6.83),.175,-.40,-.36,1.11,0,0),
+  pose(p?.5:.281,p?.345:.51,p?fit(4.92,2.51):fit(2.03,3.73),-.115,.17,.27,0,.27,0),
   pose(p?.50:.683,p?.34:.5,p?fit(5.22,2.62):fit(2.88,4.7),.15,Math.PI+.30,-.37,0,1,0),
   pose(p?.5:.318,p?.35:.495,p?fit(7.1,5.16):fit(4.68,7.38),-.22,Math.PI*2-1.06,p?-.25:-.42,0,.98,separate),
-  pose(p?.5:.666,p?.34:.49,p?fit(8.78,4.13):fit(5.62,6.73),-.17,Math.PI*2+.35,.255,1.18,0,0)
+  pose(p?.5:.666,p?.34:.49,p?fit(9.1,4.25):fit(5.7,6.9),-.17,Math.PI*2+.35,.255,1.18,0,0)
  ]
 }
 function frame(now){
@@ -180,10 +196,12 @@ function frame(now){
  const transition=sinus(f);
  p.size+=transition*.42;p.rz-=transition*.21;
  viewMix=follow(viewMix,view?1:0,7);
- mag=follow(mag,zoom);opening=follow(opening,mode==='front'?0:1,6);
- spread=follow(spread,mode==='split'?1:0,6);faceAngle=follow(faceAngle,mode==='back'?Math.PI:mode==='split'?-1.08:0,5);
- const focusSize=Math.max(5.4,lerp(3.65,5.15,spread)*innerHeight/innerWidth);
- const focus=pose(.5,portrait?.46:.5,focusSize/mag,-.18*spread,faceAngle+(index>=3?Math.PI*2:0),-.2*spread,1.45*(1-opening),opening,spread);
+ mag=follow(mag,zoom);opening=follow(opening,mode==='front'||mode==='macro'?0:1,6);
+ macroMix=follow(macroMix,mode==='macro'?1:0,6);
+ spread=follow(spread,mode==='split'?1:0,6);faceAngle=follow(faceAngle,mode==='back'?(index>=3?-Math.PI:Math.PI):mode==='split'?-1.08:0,5);
+ const focusSize=lerp(Math.max(5.68,lerp(3.4,5.25,spread)*innerHeight/innerWidth),
+    Math.max(2.05,2.22*innerHeight/innerWidth),macroMix);
+ const focus=pose(.5,portrait?.46:.5,focusSize/mag,-.18*spread+.115*macroMix,faceAngle+(index>=3?Math.PI*2:0)-.14*macroMix,-.2*spread-.19*macroMix,1.45*(1-opening)*(1-macroMix),opening,spread);
  p=mix(p,focus,viewMix);
  if(pointer===null){dragY+=spin*dt;spin=follow(spin,0,6)}
  orbitX=follow(orbitX,dragX+hoverX);orbitY=follow(orbitY,dragY+hoverY,10);

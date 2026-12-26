@@ -8,7 +8,8 @@ An interactive product study for a fictional mechanical watch. Scroll to follow 
 
 ## Try it
 
-- Drag the watch to rotate it. The **View in 3D** button opens a dedicated viewer with front, back, zoom and reset controls.
+- Drag the watch to rotate it. The **View in 3D** button opens a dedicated viewer with front, back, macro, exploded and zoom controls.
+- Choose **Macro** to inspect the sunburst and the applied markers. Use the download icon to save your angle as a transparent PNG up to 3840 pixels on its longest side.
 - Scroll, swipe vertically, use the chapter navigation or press the arrow keys to move between views.
 - In **Anatomy**, drag the slider to separate or reassemble the crystal, bezel, hands, dial, case, movement and back.
 - Choose a finish and save a small configuration file with a link to that variant.
@@ -27,7 +28,7 @@ An interactive product study for a fictional mechanical watch. Scroll to follow 
 | [index.html](index.html) and [style.css](style.css) | Responsive layout, native dialog, chapter navigation and keyboard controls. |
 | [meridian.svg](meridian.svg) | Front illustration for browsers without WebGL 2. |
 
-Static parts are batched by material. Repeating links use instancing, so the bracelet can unfold without a draw call for every single component. Rendering is capped on high-density screens. The page respects reduced-motion preferences and pauses rendering while hidden.
+Static parts are batched by material. Repeating links use instancing, so the bracelet can unfold without a draw call for every single component. The perspective camera shifts its framing for each chapter. Dial and sapphire shaders move the highlights with the viewing angle. Rendering is capped on high-density screens. The page respects reduced-motion preferences and pauses rendering while hidden.
 
 The rotor, gears and hands are animated for illustration. The design is not a functioning timekeeper or a production engineering specification.
 
@@ -45,4 +46,4 @@ Open [localhost:8000](http://localhost:8000/). GitHub Pages serves the root of t
 
 ## Credits
 
-Original procedural watch geometry, dial artwork, illustration and interaction design for this concept. The project includes a bundled subset of [Three.js](https://threejs.org/) r188 with its [MIT license](three-license.txt), and Manrope with its [SIL Open Font License](manrope-license.txt).
+Original procedural watch geometry, dial artwork, illustration and interaction design for this concept. The project includes a bundled subset of [Three.js](https://threejs.org/) r188 with its [MIT license](three-license.txt), and Plus Jakarta Sans with its [SIL Open Font License](jakarta-license.txt).
