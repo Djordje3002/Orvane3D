@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0e">
+<title>Meridian 39 — ORVANE</title>
+<meta name="description" content="Explore the ORVANE Meridian 39 in 3D. Rotate the steel case, discover the movement and try four dial finishes. An interactive watch design concept.">
+<link rel="icon" href="mark.svg">
+<link rel="preload" href="manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="journey">
+  <main id="stage">
+    <div class="studio"></div><div class="shadow"></div>
+    <canvas id="watch" aria-label="Rotatable Meridian 39 wristwatch"></canvas>
+    <div id="poster" hidden></div>
+    <header>
+      <a href="#overview" id="logo" aria-label="Orvane home"><img src="mark.svg" width="38" height="32" alt="">ORVANE</a>
+      <nav aria-label="Product chapters">
+        <a href="#overview">Overview</a><a href="#dial">Dial</a><a href="#movement">Movement</a><a href="#anatomy">Anatomy</a><a href="#finishes">Finishes</a>
+      </nav>
+      <button id="inspect" class="pill"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 20V12M3 7l9 5 9-5"/></svg><span>View in 3D</span></button>
+      <button id="menu" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+    </header>
+    <div id="copy">
+      <section class="chapter left current" id="overview">
+        <div class="eyebrow">Automatic timepiece</div>
+        <h1>Meridian <em>39</em></h1>
+        <p>Brushed steel. A recessed small seconds dial.<br>A mechanical watch in four finishes.</p>
+        <button class="specs"><i>+</i> Specifications</button>
+      </section>
+      <section class="chapter right" id="dial" inert>
+        <div class="eyebrow">The dial</div>
+        <h2>Light on<br><em>the surface.</em></h2>
+        <p>Fine horizontal grooves cross a sunburst dial. Polished hour markers catch the light as you turn your wrist.</p>
+        <button class="specs"><i>+</i> Dial details</button>
+      </section>
+      <section class="chapter left" id="movement" inert>
+        <div class="eyebrow">Calibre O–39</div>
+        <h2>Behind<br><em>the dial.</em></h2>
+        <p>A weighted rotor swings across the open back. Beneath it, five interlocking wheels turn at different speeds.</p>
+        <button class="specs"><i>+</i> Movement details</button>
+      </section>
+      <section class="chapter right" id="anatomy" inert>
+        <div class="eyebrow">Exploded view</div>
+        <h2>Layer by<br><em>layer.</em></h2>
+        <p>From the crystal to the exhibition back, slide the layers apart to see how the watch fits together.</p>
+        <label class="slider"><span>Assembled</span><span>Separated</span><input type="range" min="0" max="100" value="100" aria-label="Separate watch layers"></label>
+      </section>
+      <section class="chapter left" id="finishes" inert>
+        <div class="eyebrow">Choose a finish</div>
+        <h2 id="edition">Atlantic<br><em>Blue</em></h2>
+        <div class="choices horizontal"></div>
+        <button id="save" class="pill">Save configuration</button>
+      </section>
+    </div>
+    <div class="choices vertical" aria-label="Dial finishes"></div>
+    <div id="turn" aria-hidden="true"></div>
+    <footer>
+      <button id="next"><i class="scroll"></i><span>Scroll to explore</span></button>
+      <div class="page"><b>01</b><div class="rail"><i></i></div>05</div>
+      <button id="rotate"><svg viewBox="0 0 32 24"><path d="M10 5C4 6 1 8 1 12c0 4 6 7 15 7s15-3 15-7c0-4-4-6-10-7M12 15l4 4-4 4"/></svg><span>Drag to rotate</span></button>
+    </footer>
+    <div id="viewer" hidden>
+      <h2>Meridian 39</h2>
+      <button class="close" id="exit" aria-label="Close 3D viewer">×</button>
+      <div class="tools">
+        <button id="front">Front</button><button id="back">Back</button><button id="split">Explode</button>
+        <button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button>
+        <button id="reset">Reset</button>
+      </div>
+    </div>
+    <div id="announcement" class="sr" aria-live="polite"></div>
+  </main>
+</div>
+<dialog id="details">
+  <button class="close" aria-label="Close specifications">×</button>
+  <div class="eyebrow">Orvane · Design concept</div>
+  <h2>Meridian <em>39</em></h2>
+  <div id="drawing"><img src="mark.svg" alt=""></div>
+  <dl>
+    <div><dt>Case</dt><dd>39 mm · Brushed steel</dd></div>
+    <div><dt>Dial</dt><dd id="dialLabel">Atlantic Blue</dd></div>
+    <div><dt>Display</dt><dd>Hours, minutes, small seconds, date</dd></div>
+    <div><dt>Movement</dt><dd>O–39 · Automatic</dd></div>
+    <div><dt>Bracelet</dt><dd>Integrated three-piece links</dd></div>
+    <div><dt>Caseback</dt><dd>Exhibition window</dd></div>
+  </dl>
+  <p>Meridian 39 is a fictional timepiece. The mechanism illustrates the design and is not a calibrated timekeeper.</p>
+  <button id="custom" class="pill">Explore finishes</button>
+</dialog>
+<script src="three.min.js"></script>
+<script src="watch.js"></script>
+<script src="motion.js"></script>
+</body>
+</html>
