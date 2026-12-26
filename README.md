@@ -1,10 +1,18 @@
-# ORVANE · Meridian 39
+<h1 align="center">ORVANE · Meridian 39</h1>
+
+<p align="center">Travel from the sunburst dial to the movement inside a mechanical watch, then separate its layers.</p>
+
+<p align="center"><a href="https://djordje3002.github.io/Orvane3D/"><strong>Explore the watch ↗</strong></a> &nbsp; · &nbsp; Three.js · WebGL 2 · Product design</p>
 
 [![ORVANE Meridian 39 in Atlantic Blue, illustrated in steel](cover.svg)](https://djordje3002.github.io/Orvane3D/)
 
-**[Explore the watch in 3D](https://djordje3002.github.io/Orvane3D/)** · [Dial finishes](#dial-finishes) · [How it works](#how-it-works) · [Local setup](#local-setup)
+[Dial finishes](#dial-finishes) · [How it works](#how-it-works) · [Local setup](#local-setup)
 
-An interactive product study for a fictional mechanical watch. Scroll to follow the camera from the brushed case to a close-up of the dial, through the exhibition back and into an exploded view of the assembly. The same 3D model stays on screen throughout.
+## Follow the same watch through the tour
+
+Pick [Juniper Green](https://djordje3002.github.io/Orvane3D/?finish=2) and open **Macro** to inspect the markers. In **Anatomy**, pull the crystal away from the case and watch the hands separate from the dial. The tour keeps one 3D model in view as the camera changes position.
+
+Meridian 39 is an original watch concept.
 
 ## Try it
 
@@ -47,3 +55,5 @@ Open [localhost:8000](http://localhost:8000/). GitHub Pages serves the root of t
 ## Credits
 
 Original procedural watch geometry, dial artwork, illustration and interaction design for this concept. The project includes a bundled subset of [Three.js](https://threejs.org/) r188 with its [MIT license](three-license.txt), and Plus Jakarta Sans with its [SIL Open Font License](jakarta-license.txt).
+
+[Explore the watch ↗](https://djordje3002.github.io/Orvane3D/) · [More interactive projects](https://github.com/Djordje3002#03--creative-development--3d)
