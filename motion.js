@@ -36,7 +36,7 @@ function selection(i){
  $('.page b').textContent='0'+(i+1);
  $('#next span').textContent=i===4?'Back to top':'Scroll to explore';
  $('#next').setAttribute('aria-label',i===4?'Back to top':'Next chapter');
- if(!view){$('.vertical').inert=i!==0;$('.vertical').style.opacity=i===0?'1':'0'}
+ if(!view){$('.vertical').hidden=i!==0}
  announce(links[i].textContent);
 }
 function choose(i,animate=true){
@@ -63,9 +63,13 @@ all('.choices').forEach(group=>{
   group.append(b)
  })
 });
+// Let an unfinished scroll settle on a readable chapter without moving the scrollbar.
+let settle;
 function track(){
  if(view)return;
  target=clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)*4,0,4);
+ clearTimeout(settle);
+ if(!media.matches)settle=setTimeout(()=>{target=Math.round(target);dirty=true},360);
  if(Math.abs(target-position)>.07)resetRotation();
  dirty=true
 }
@@ -98,7 +102,7 @@ function inspect(on){
  document.body.classList.toggle('viewing',on);
  $('#viewer').hidden=!on;
  for(const s of ['header','footer','#copy'])$(s).inert=on;
- $('.vertical').inert=!on&&index!==0;$('.vertical').style.opacity=on||index===0?'1':'0';
+ $('.vertical').hidden=!on&&index!==0;
  if(on){preset(index===3?'split':index===2?'back':'front');$('#exit').focus({preventScroll:true})}
  else{resetRotation();$('#inspect').focus({preventScroll:true});track()}
 }
@@ -145,11 +149,11 @@ function poses(){
  const p=portrait;
  const fit=(height,width)=>Math.max(height,width/ratio);
  return [
-  pose(p?.51:.638,p?.347:.485,p?fit(8.3,3.86):fit(4.88,6.25),.235,-.43,-.335,1.15,0,0),
+  pose(p?.472:.653,p?.351:.497,p?fit(8.7,4.24):fit(5.38,6.75),.235,-.43,-.335,1.15,0,0),
   pose(p?.5:.281,p?.344:.51,p?fit(4.92,2.58):fit(2.03,3.73),-.12,.20,.34,0,.27,0),
   pose(p?.50:.683,p?.34:.5,p?fit(5.22,2.62):fit(2.88,4.7),.15,Math.PI+.30,-.37,0,1,0),
-  pose(p?.5:.318,p?.35:.495,p?fit(7.1,5.04):fit(4.68,7.12),-.22,Math.PI*2-1.06,p?-.25:-.42,0,.98,separate),
-  pose(p?.5:.666,p?.34:.49,p?fit(7.98,3.98):fit(4.83,6.25),-.17,Math.PI*2+.35,.255,1.18,0,0)
+  pose(p?.5:.318,p?.35:.495,p?fit(7.1,5.16):fit(4.68,7.38),-.22,Math.PI*2-1.06,p?-.25:-.42,0,.98,separate),
+  pose(p?.5:.666,p?.34:.49,p?fit(8.78,4.13):fit(5.62,6.73),-.17,Math.PI*2+.35,.255,1.18,0,0)
  ]
 }
 function frame(now){
@@ -178,8 +182,8 @@ function frame(now){
  viewMix=follow(viewMix,view?1:0,7);
  mag=follow(mag,zoom);opening=follow(opening,mode==='front'?0:1,6);
  spread=follow(spread,mode==='split'?1:0,6);faceAngle=follow(faceAngle,mode==='back'?Math.PI:mode==='split'?-1.08:0,5);
- const focusSize=Math.max(4.95,4.23*innerHeight/innerWidth);
- const focus=pose(.5,.5,focusSize/mag,-.18*spread,faceAngle+(index>=3?Math.PI*2:0),-.2*spread,1.45*(1-opening),opening,spread);
+ const focusSize=Math.max(5.4,lerp(3.65,5.15,spread)*innerHeight/innerWidth);
+ const focus=pose(.5,portrait?.46:.5,focusSize/mag,-.18*spread,faceAngle+(index>=3?Math.PI*2:0),-.2*spread,1.45*(1-opening),opening,spread);
  p=mix(p,focus,viewMix);
  if(pointer===null){dragY+=spin*dt;spin=follow(spin,0,6)}
  orbitX=follow(orbitX,dragX+hoverX);orbitY=follow(orbitY,dragY+hoverY,10);

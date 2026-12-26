@@ -37,21 +37,21 @@ function makeWatch(canvas) {
   studio.mapping=T.EquirectangularReflectionMapping;
   const pmrem=new T.PMREMGenerator(renderer);
   scene.environment=pmrem.fromEquirectangular(studio).texture;
-  scene.environmentIntensity=1.45;pmrem.dispose();studio.dispose();
+  scene.environmentIntensity=1.15;pmrem.dispose();studio.dispose();
   function light(x,y,z,power,color){const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l)}
   light(-4,6,4,2.3,0xfff5e7);light(5,2,-4,3.2,0xe1efff);light(2,-4,1,.58,0xffeedc);
   let seed=431;const rand=()=>((seed=seed*16807%2147483647)-1)/2147483646;
   const brush=tex(512,512,(g,w,h)=>{
     g.fillStyle='#ececec';g.fillRect(0,0,w,h);
-    for(let i=0;i<5800;i++){g.strokeStyle='rgba(20,25,30,'+rand()*.16+')';g.beginPath();let x=rand()*w,y=rand()*h;g.moveTo(x,y);g.lineTo(x,y+rand()*140);g.stroke()}
+    for(let i=0;i<5800;i++){g.strokeStyle='rgba(20,25,30,'+rand()*.115+')';g.beginPath();let x=rand()*w,y=rand()*h;g.moveTo(x,y);g.lineTo(x,y+rand()*140);g.stroke()}
   });
   brush.wrapS=brush.wrapT=T.RepeatWrapping;
   const material=(color,metalness,roughness,opt)=>new T.MeshStandardMaterial({color,metalness,roughness,...opt});
-  const steel=material(0xe3e7eb,.94,.24,{map:brush}),polish=material(0xf1f3f6,1,.105),satin=material(0xcfd3d5,.87,.32,{map:brush});
+  const steel=material(0xd8dfe8,.97,.205,{map:brush}),polish=material(0xf1f3f6,1,.105),satin=material(0xafbac6,.93,.31,{map:brush});
   const charcoal=material(0x33363a,.95,.36),gasket=material(0x12151b,.4,.43),black=material(0x060709,.15,.6);
   const gold=material(0xe4ac6b,.87,.2),platinum=material(0xe6d9c9,.9,.25),lume=material(0xfff8e4,.18,.34,{emissive:0x888271,emissiveIntensity:.5});
   const red=material(0x8f1233,.4,.12),blue=material(0x123f71,.72,.19);
-  const glass=new T.MeshPhysicalMaterial({color:0xeff8ff,metalness:.35,roughness:.12,transparent:true,opacity:.08,depthWrite:false,clearcoat:1});
+  const glass=new T.MeshPhysicalMaterial({color:0xeff8ff,metalness:.35,roughness:.12,transparent:true,opacity:.05,depthWrite:false,clearcoat:1});
   const node=(parent,x=0,y=0,z=0)=>{let o=new T.Group();o.position.set(x,y,z);parent.add(o);return o};
   const mesh=(parent,geometry,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geometry,m);o.position.set(x,y,z);parent.add(o);return o};
   const boxes=new Map();
@@ -124,7 +124,7 @@ function makeWatch(canvas) {
   pipes(crystal,polish,.808,.005,.285);
   // The dial is a custom drawn lacquer and guilloché texture, with solid metal furniture.
   const finishes=[
-    ['Atlantic','#53859d','#1a455c','#061624'],
+    ['Atlantic','#4e96b9','#134467','#031227'],
     ['Graphite','#787a7b','#2f3033','#101113'],
     ['Juniper','#519288','#165148','#041f1b'],
     ['Bordeaux','#a04d53','#632532','#250819']
@@ -191,10 +191,11 @@ function makeWatch(canvas) {
   const bracelet=node(watch),links=[];
   const pattern=[.10,.34,.67,1,1.28,1.48,1.55,1.58,1.62,1.77,1.98,2.23,2.48,2.74,2.95,3.09,PI,PI];
   const pitch=1.006/-pattern.reduce((sum,a)=>sum+cos(a),0);
+  const innerSteel=material(0x68727f,.94,.39,{map:brush});
   const variants=[];
   for(let k=0;k<4;k++){
     const base=new T.Group(),width=1.034-k*.057;
-    box(base,steel,width,pitch*.943,.116,0,0,0,.021);
+    box(base,innerSteel,width,pitch*.943,.116,0,0,0,.021);
     for(let d of [-1,1]){
       box(base,polish,.048,pitch*.914,.09,d*(width/2-.016),0,.004,.015);
       box(base,polish,.055,pitch*.95,.028,d*.198,0,.058,.009);
@@ -202,6 +203,7 @@ function makeWatch(canvas) {
     }
     box(base,polish,.359,pitch*.965,.063,0,pitch*.225,.068,.015);
     box(base,steel,.326,pitch*.93,.036,0,pitch*.225,.086,.008);
+    box(base,satin,.339,pitch*.89,.023,0,0,-.059,.009);
     disk(base,charcoal,.027,width+.018,0,0,-pitch*.26,16).rotation.y=PI/2;
     batch(base);variants.push(base);
   }
@@ -225,7 +227,17 @@ function makeWatch(canvas) {
   }
   const mechanism=node(works),cogs=[];
   ring(mechanism,satin,.676,.842,-.061,.20,.024);
-  disk(mechanism,charcoal,.712,.063,.052);
+  // Open the front of the movement so the gear train reads from either side.
+  ring(mechanism,charcoal,.577,.712,.052,.063);
+  ring(mechanism,gold,.577,.59,.088,.011);
+  for(const angle of [.37,2.58,4.61]){
+    const arm=node(mechanism);
+    arm.rotation.z=angle;
+    box(arm,satin,.086,.54,.022,0,.34,.032,.01)
+  }
+  disk(mechanism,steel,.116,.04,.037);
+  disk(mechanism,gold,.078,.021,.062);
+  disk(mechanism,red,.034,.012,.076);
   ring(mechanism,polish,.61,.697,-.141,.019);
   ring(mechanism,gold,.705,.72,-.143,.016);
   function gear(x,y,z,r,teeth,metal,rate){
@@ -280,7 +292,7 @@ function makeWatch(canvas) {
     for(let j=0;j<4;j++){
       const str=['ORVANE','CAL.  O–39','MERIDIAN','Nº  0001'][j];
       for(let i=0;i<str.length;i++){
-        g.save();g.rotate(j*PI/2+(i-(str.length-1)/2)*.075);g.fillText(str[i],0,-411);g.restore()
+        g.save();g.rotate(j*PI/2+(i-(str.length-1)/2)*.075);g.fillText(str[i],0,-454);g.restore()
       }
     }
   });

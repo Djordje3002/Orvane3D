@@ -142,3 +142,22 @@ body:has(dialog[open]),body.viewing{overflow:hidden}
  #save{padding:8px 16px}.tools{bottom:2vh}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* Keep moving steel clear of the navigation and chapter counter. */
+#watch,#poster{
+  mask-image:linear-gradient(to bottom,transparent,#0003 9%,black 23%,black 77%,#0003 91%,transparent);
+}
+#stage:has(#overview.current,#finishes.current) #watch{mask-image:linear-gradient(to bottom,#0005,black 17%,black 82%,#0005)}
+header,footer,#viewer h2{text-shadow:0 1px 6px #08090c}
+.viewing #copy{display:none}
+#inspect,#viewer .close{background-color:#11141970;backdrop-filter:blur(10px)}
+#inspect:hover,#viewer .close:hover{background-color:#34363baa}
+@media(max-aspect-ratio:1/1){
+ #stage:has(#overview.current,#finishes.current) #watch,#watch,#poster{mask-image:linear-gradient(transparent 1%,#0005 7%,black 14%,black 51%,transparent 65%)}
+ .viewing #watch{mask-image:linear-gradient(transparent,black 20%,black 70%,transparent 90%)!important}
+ .viewing .vertical{flex-direction:row;top:auto;right:50%;bottom:calc(4vh + 69px);transform:translateX(50%);gap:12px;background:#101216ae;border-radius:40px;backdrop-filter:blur(10px);padding:4px 8px}
+ .viewing .vertical span{display:none}
+}
+@media(max-width:355px){
+ #logo{font-size:15px}#inspect{font-size:12px}#menu{padding-left:12px}
+ .tools button{padding-inline:1.8vw}
+}
