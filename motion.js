@@ -179,7 +179,7 @@ function frame(now){
  const still=media.matches;
  if(still&&!dirty)return;
  dirty=false;
- const follow=(a,b,k=8)=>still?b:damp(a,b,k,dt);
+ const follow=(a,b,k=8)=>still||Math.abs(a-b)<.00001?b:damp(a,b,k,dt);
  if(!still){time+=dt;intro=clamp(intro+dt*.66);flourish=clamp(flourish+dt*1.28)}
  position=follow(position,target,10);
  if(Math.abs(position-target)<.001)position=target;
@@ -200,8 +200,8 @@ function frame(now){
  macroMix=follow(macroMix,mode==='macro'?1:0,6);
  spread=follow(spread,mode==='split'?1:0,6);faceAngle=follow(faceAngle,mode==='back'?(index>=3?-Math.PI:Math.PI):mode==='split'?-1.08:0,5);
  const focusSize=lerp(Math.max(5.68,lerp(3.4,5.25,spread)*innerHeight/innerWidth),
-    Math.max(2.05,2.22*innerHeight/innerWidth),macroMix);
- const focus=pose(.5,portrait?.46:.5,focusSize/mag,-.18*spread+.115*macroMix,faceAngle+(index>=3?Math.PI*2:0)-.14*macroMix,-.2*spread-.19*macroMix,1.45*(1-opening)*(1-macroMix),opening,spread);
+    Math.max(2.19,2.49*innerHeight/innerWidth),macroMix);
+ const focus=pose(.5-(portrait?.022:0)*macroMix,portrait?.46:.488,focusSize/mag,-.18*spread+.115*macroMix,faceAngle+(index>=3?Math.PI*2:0)-.14*macroMix,-.2*spread-.19*macroMix,1.45*(1-opening)*(1-macroMix),opening,spread);
  p=mix(p,focus,viewMix);
  if(pointer===null){dragY+=spin*dt;spin=follow(spin,0,6)}
  orbitX=follow(orbitX,dragX+hoverX);orbitY=follow(orbitY,dragY+hoverY,10);

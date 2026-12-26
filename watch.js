@@ -395,7 +395,7 @@ function makeWatch(canvas) {
   }
   batch(rear);
   // Cache static links in instances. Their transforms change together during the unfolding.
-  const draws=[];
+  const draws=[],pinMatrix=new T.Matrix4();
   variants.forEach((base,k)=>{
     const members=links.filter((_,i)=>Math.min(i%pattern.length,3)===k);
     base.children.forEach(part=>{
@@ -410,7 +410,7 @@ function makeWatch(canvas) {
     for(const {draw,members} of draws){
       members.forEach((link,i)=>{
         link.updateMatrix();link.parent.updateMatrix();
-        draw.setMatrixAt(i,new T.Matrix4().multiplyMatrices(link.parent.matrix,link.matrix))
+        draw.setMatrixAt(i,pinMatrix.multiplyMatrices(link.parent.matrix,link.matrix))
       });draw.instanceMatrix.needsUpdate=true
     }
   }
@@ -429,6 +429,7 @@ function makeWatch(canvas) {
   resize();
   function render(p,t){
     const size=p.size;
+    // Suppress tiny floating-point changes once the links have settled.
     camera.fov=Math.atan(size/(2*camera.position.z))*360/PI;
     camera.setViewOffset(aspect,1,(.5-p.x)*aspect,.5-p.y,aspect,1);
     const sun=-.84-p.rz-.65*sin(p.ry)+.43*sin(p.rx)+.14*cos(.56*t);
@@ -436,7 +437,7 @@ function makeWatch(canvas) {
     crystalLight.value.set(sin(p.ry)+.18*sin(t*.56),sin(p.rx));
     pivot.rotation.set(p.rx,p.ry,p.rz,'ZXY');
     watch.position.z=p.pivot;
-    setLinks(p.open);
+    setLinks(Math.round(p.open*50000)/50000);
     const a=p.parts;
     crystal.position.z=a*1.86;bezel.position.z=a*1.19;
     hands.position.z=a*.82;face.position.z=a*.48;
